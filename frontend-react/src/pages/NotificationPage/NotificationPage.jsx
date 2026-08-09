@@ -25,6 +25,7 @@ function NotificationPage() {
   const [filter, setFilter] = useState('all');
   const [isLoading, setIsLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
+  const [error, setError] = useState(false);
   const sentinelRef = useRef(null);
   const { push: pushToast } = useNotificationToast();
 
@@ -48,8 +49,10 @@ function NotificationPage() {
       cursorRef.current = data.nextCursor;
       hasMoreRef.current = Boolean(data.nextCursor);
       setHasMore(hasMoreRef.current);
-    } catch (error) {
-      console.error('알림 목록 조회 실패', error);
+      setError(false);
+    } catch (err) {
+      console.error('알림 목록 조회 실패', err);
+      setError(true);
     } finally {
       isFetchingRef.current = false;
       setIsLoading(false);
@@ -109,7 +112,8 @@ function NotificationPage() {
   };
 
   // 개별 읽음 처리와 동일하게 응답을 기다리지 않고 화면과 안 읽은 개수를 바로 반영한다.
-  const handleReadAll = () => {
+  const handleReadAll
+   = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     setUnreadCount(0);
     readAllNotifications().catch((error) => console.error('전체 읽음 처리 실패', error));
@@ -177,7 +181,14 @@ function NotificationPage() {
         </button>
       </div>
 
-      {!isLoading && groups.length === 0 && (
+      {error && (
+        <div className="notif-empty">
+          <strong>알림 목록을 불러오지 못했습니다.</strong>
+          잠시 후 다시 시도해주세요.
+        </div>
+      )}
+
+      {!error && !isLoading && groups.length === 0 && (
         <div className="notif-empty">
           <strong>{filter === 'unread' ? '안 읽은 알림이 없습니다.' : '받은 알림이 없습니다.'}</strong>
           새로운 좋아요, 댓글 소식이 오면 여기에 표시돼요.
