@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import NotificationCard from './NotificationCard';
 import NotificationToastStack from './NotificationToast';
-import { useToastQueue } from './useToastQueue';
 import { makeDemoNotification } from './notificationMock';
 import { getNotifications, readNotification, deleteNotification, readAllNotifications } from '../../api/notificationRequest';
 import { useNotification } from '../../context/NotificationContext/useNotification';
+import { useNotificationToast } from '../../context/NotificationToastContext/useNotificationToast';
 import './NotificationPage.css';
 
 // 목록 조회는 getNotifications로 실제 API 연동
@@ -28,7 +28,7 @@ function NotificationPage() {
   const [hasMore, setHasMore] = useState(true);
   const [banner, setBanner] = useState(null);
   const sentinelRef = useRef(null);
-  const { toasts, push: pushToast, dismiss: dismissToast } = useToastQueue();
+  const { toasts, push: pushToast, dismiss: dismissToast } = useNotificationToast();
 
   // 게시글 목록(useInfinitePosts)과 동일한 패턴: cursor/filter는 ref로 들고 있고,
   // fetchPage 하나로 첫 페이지 조회(reset)와 다음 페이지 이어붙이기(append)를 모두 처리한다.
