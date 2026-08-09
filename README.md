@@ -178,8 +178,8 @@ flowchart LR
 
 **좋아요**
 
-|좋아요 등록 | 좋아요 취소|
-|---|
+|좋아요 등록|좋아요 취소|
+|---|---|
 |![alt text](readme_image/image-10.png)|![alt text](readme_image/image-11.png)|
 
 **알림**
