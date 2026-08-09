@@ -162,40 +162,40 @@ flowchart LR
 
 |로그인|회원가입|
 |---|---|
-|![alt text](image-1.png)|![alt text](image-2.png)|
+|![alt text](readme_image/image-1.png)|![alt text](readme_image/image-2.png)|
 
 **게시글**
 
 |목록|상세|작성|수정|
 |---|---|---|---|
-|![alt text](image-3.png)|![alt text](image-4.png)|![alt text](image-5.png)|![alt text](image-6.png)|
+|![alt text](readme_image/image-3.png)|![alt text](readme_image/image-4.png)|![alt text](readme_image/image-5.png)|![alt text](readme_image/image-6.png)|
 
 **댓글**
 
 |댓글 등록|댓글 수정|댓글 삭제|
 |---|---|---|
-|![alt text](image-7.png)|![alt text](image-8.png)|![alt text](image-9.png)|
+|![alt text](readme_image/image-7.png)|![alt text](readme_image/image-8.png)|![alt text](readme_image/image-9.png)|
 
 **좋아요**
 
 |좋아요 등록 | 좋아요 취소|
 |---|
-|![alt text](image-10.png)|![alt text](image-11.png)|
+|![alt text](readme_image/image-10.png)|![alt text](readme_image/image-11.png)|
 
 **알림**
 
 |알림 목록|실시간 알림 토스트|
 |---|---|
-|![alt text](image-13.png)|![alt text](image-12.png)|
+|![alt text](readme_image/image-13.png)|![alt text](readme_image/image-12.png)|
 
 **회원 정보**
 
 |프로필 수정|비밀번호 수정|회원 탈퇴|
 |---|---|---|
-|![alt text](image-15.png)|![alt text](image-16.png)|![alt text](image-17.png)|
+|![alt text](readme_image/image-15.png)|![alt text](readme_image/image-16.png)|![alt text](readme_image/image-17.png)|
 
 ## ERD
-![alt text](image.png)
+![alt text](readme_image/image.png)
 
 ## 진행 중 및 예정 작업
 
