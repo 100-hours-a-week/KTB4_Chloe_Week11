@@ -111,6 +111,8 @@ public class NotificationService {
             case COMMENT -> {
                 payload.put("postId", notification.getPost().getPostId());
                 payload.put("message", buildToastMessage(notification));
+                payload.put("actorNickname", notification.getActor().getNickname());
+                payload.put("actorProfileImage", notification.getActor().getProfileImage());
             }
             case BLIND -> payload.put("message", buildToastMessage(notification));
             case LIKE -> { /* unreadCount만 내려보낸다 */ }

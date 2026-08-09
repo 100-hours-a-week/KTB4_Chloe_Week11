@@ -25,6 +25,8 @@ export function NotificationToastProvider({ children }) {
           type: notification.type,
           postId: notification.postId,
           message: notification.message,
+          actorNickname: notification.actorNickname,
+          actorProfileImage: notification.actorProfileImage,
         }];
       }
       
