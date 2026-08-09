@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { CommentIcon } from '../../components/icons/StatIcons';
-import { BlindBadgeIcon, BellIcon } from '../../components/icons/NotificationIcons';
-import { buildToastMessage } from './notificationMock';
+import { CommentIcon } from '../icons/StatIcons';
+import { BlindBadgeIcon, BellIcon } from '../icons/NotificationIcons';
+// 데모 버튼(NotificationPage)이 만드는 토스트만 message가 없어서 이 흉내용 함수가 필요하다.
+// 실제 SSE 연동 후 데모 패널을 지울 때 이 의존성도 같이 정리한다.
+import { buildToastMessage } from '../../pages/NotificationPage/notificationMock';
 import './NotificationToast.css';
 
 const DURATION_MS = 2600;
