@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import NotificationCard from './NotificationCard';
 import NotificationToastStack from './NotificationToast';
 import { useToastQueue } from './useToastQueue';
-import { INITIAL_NOTIFICATIONS, OLDER_NOTIFICATIONS_POOL, makeDemoNotification } from './notificationMock';
+import { makeDemoNotification } from './notificationMock';
+import { getNotifications } from '../../api/notificationRequest';
+import { useNotification } from '../../context/NotificationContext/useNotification';
 import './NotificationPage.css';
 
-// 이 페이지는 디자인 전용 구현이다. 목록, 읽음 처리, 삭제, 토스트가 전부 로컬 목데이터와
-// 로컬 state로만 동작하고, 실제 API(notificationRequest.js)나 NotificationContext는
-// 이번 작업에서 건드리지 않았다. 실제 연동은 이후 별도 작업에서 진행한다.
+// 목록 조회는 getNotifications로 실제 API 연동
 
 function groupLabel(createdAt) {
   const date = new Date(createdAt);
@@ -19,16 +19,50 @@ function groupLabel(createdAt) {
 }
 
 function NotificationPage() {
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const { unreadCount } = useNotification();
+  const [notifications, setNotifications] = useState([]);
   const [filter, setFilter] = useState('all');
-  const [olderPool, setOlderPool] = useState(OLDER_NOTIFICATIONS_POOL);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [listEnd, setListEnd] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(true);
   const [banner, setBanner] = useState(null);
   const sentinelRef = useRef(null);
   const { toasts, push: pushToast, dismiss: dismissToast } = useToastQueue();
 
-  const unreadCount = useMemo(() => notifications.filter((n) => !n.isRead).length, [notifications]);
+  // 게시글 목록(useInfinitePosts)과 동일한 패턴: cursor/filter는 ref로 들고 있고,
+  // fetchPage 하나로 첫 페이지 조회(reset)와 다음 페이지 이어붙이기(append)를 모두 처리한다.
+  const cursorRef = useRef(null);
+  const filterRef = useRef(filter);
+  const hasMoreRef = useRef(true);
+  const isFetchingRef = useRef(false);
+
+  const fetchPage = useCallback(async (mode) => {
+    if (isFetchingRef.current) return;
+    isFetchingRef.current = true;
+    setIsLoading(true);
+    try {
+      const { data } = await getNotifications({
+        cursor: mode === 'reset' ? undefined : cursorRef.current ?? undefined,
+        unreadOnly: filterRef.current === 'unread',
+      });
+      setNotifications((prev) => (mode === 'reset' ? data.notifications : [...prev, ...data.notifications]));
+      cursorRef.current = data.nextCursor;
+      hasMoreRef.current = Boolean(data.nextCursor);
+      setHasMore(hasMoreRef.current);
+    } catch (error) {
+      console.error('알림 목록 조회 실패', error);
+    } finally {
+      isFetchingRef.current = false;
+      setIsLoading(false);
+    }
+  }, []);
+
+  // 필터가 바뀌면(전체 <-> 안 읽음) 처음부터 다시 조회한다
+  useEffect(() => {
+    filterRef.current = filter;
+    cursorRef.current = null;
+    hasMoreRef.current = true;
+    fetchPage('reset');
+  }, [filter, fetchPage]);
 
   const visible = useMemo(
     () => (filter === 'unread' ? notifications.filter((n) => !n.isRead) : notifications),
@@ -76,28 +110,20 @@ function NotificationPage() {
     document.querySelector('.notif-shell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  // 무한 스크롤 데모. 실제 커서 기반 API 호출 대신 로컬 목데이터 풀에서만 이어 붙인다.
+  // 커서 기반 무한 스크롤. 게시글 목록과 동일하게 observer는 한 번만 만들고, fetchPage가
+  // ref로 최신 cursor/filter를 읽기 때문에 스크롤할 때마다 다시 만들 필요가 없다.
   useEffect(() => {
     const sentinel = sentinelRef.current;
     if (!sentinel) return undefined;
 
     const io = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting || loadingMore || olderPool.length === 0) return;
-      setLoadingMore(true);
-      setTimeout(() => {
-        setNotifications((prev) => [...prev, olderPool[0]]);
-        setOlderPool((prev) => {
-          const next = prev.slice(1);
-          if (next.length === 0) setListEnd(true);
-          return next;
-        });
-        setLoadingMore(false);
-      }, 450);
+      if (!entries[0].isIntersecting || !hasMoreRef.current) return;
+      fetchPage('append');
     }, { rootMargin: '80px' });
 
     io.observe(sentinel);
     return () => io.disconnect();
-  }, [loadingMore, olderPool]);
+  }, [fetchPage]);
 
   return (
     <div className="notif-shell">
@@ -143,7 +169,7 @@ function NotificationPage() {
         </button>
       </div>
 
-      {groups.length === 0 && (
+      {!isLoading && groups.length === 0 && (
         <div className="notif-empty">
           <strong>{filter === 'unread' ? '안 읽은 알림이 없습니다.' : '받은 알림이 없습니다.'}</strong>
           새로운 좋아요, 댓글 소식이 오면 여기에 표시돼요.
@@ -168,8 +194,8 @@ function NotificationPage() {
       ))}
 
       <div className="scroll-sentinel" ref={sentinelRef} />
-      {loadingMore && <p className="load-status">이전 알림 불러오는 중…</p>}
-      {listEnd && <p className="load-status">모든 알림을 확인했습니다.</p>}
+      {isLoading && notifications.length > 0 && <p className="load-status">이전 알림 불러오는 중…</p>}
+      {!hasMore && notifications.length > 0 && <p className="load-status">모든 알림을 확인했습니다.</p>}
 
       {banner && <div className="notif-nav-banner">{banner}</div>}
 
