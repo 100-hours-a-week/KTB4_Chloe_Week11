@@ -168,31 +168,31 @@ flowchart LR
 
 |목록|상세|작성|수정|
 |---|---|---|---|
-|(스크린샷 추가 예정)|(스크린샷 추가 예정)|(스크린샷 추가 예정)|(스크린샷 추가 예정)|
+|![alt text](image-3.png)|![alt text](image-4.png)|![alt text](image-5.png)|![alt text](image-6.png)|
 
 **댓글**
 
 |댓글 등록|댓글 수정|댓글 삭제|
 |---|---|---|
-|(스크린샷 추가 예정)|(스크린샷 추가 예정)|(스크린샷 추가 예정)|
+|![alt text](image-7.png)|![alt text](image-8.png)|![alt text](image-9.png)|
 
 **좋아요**
 
-|좋아요 등록/취소|
+|좋아요 등록 | 좋아요 취소|
 |---|
-|(스크린샷 추가 예정)|
+|![alt text](image-10.png)|![alt text](image-11.png)|
 
 **알림**
 
 |알림 목록|실시간 알림 토스트|
 |---|---|
-|(스크린샷 추가 예정)|(스크린샷 추가 예정)|
+|![alt text](image-13.png)|![alt text](image-12.png)|
 
 **회원 정보**
 
 |프로필 수정|비밀번호 수정|회원 탈퇴|
 |---|---|---|
-|(스크린샷 추가 예정)|(스크린샷 추가 예정)|(스크린샷 추가 예정)|
+|![alt text](image-15.png)|![alt text](image-16.png)|![alt text](image-17.png)|
 
 ## ERD
 ![alt text](image.png)
