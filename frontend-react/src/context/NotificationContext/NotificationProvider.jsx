@@ -82,8 +82,12 @@ export function NotificationProvider({ children }) {
 
   // 로그아웃 상태에서는 내부에 남아있는 값과 무관하게 항상 0으로 노출한다.
   // 다음 로그인 시에는 SSE의 init 이벤트가 다시 실제 값으로 갱신해준다.
+  //
+  // setUnreadCount도 그대로 노출한다. 읽음/삭제/전체읽음처럼 사용자가 알림을 직접 처리하는
+  // 액션은 서버 응답(혹은 SSE 이벤트)을 기다리지 않고 프론트에서 즉시 반영해야 하는데,
+  // 그 값을 실제로 바꿀 방법이 이 setter 하나뿐이라 밖에서 쓸 수 있게 열어둔다.
   return (
-    <NotificationContext.Provider value={{ unreadCount: isAuthenticated ? unreadCount : 0 }}>
+    <NotificationContext.Provider value={{ unreadCount: isAuthenticated ? unreadCount : 0, setUnreadCount }}>
       {children}
     </NotificationContext.Provider>
   );

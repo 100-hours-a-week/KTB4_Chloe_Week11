@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import NotificationCard from './NotificationCard';
 import NotificationToastStack from './NotificationToast';
 import { useToastQueue } from './useToastQueue';
 import { makeDemoNotification } from './notificationMock';
-import { getNotifications } from '../../api/notificationRequest';
+import { getNotifications, readNotification, deleteNotification, readAllNotifications } from '../../api/notificationRequest';
 import { useNotification } from '../../context/NotificationContext/useNotification';
 import './NotificationPage.css';
 
@@ -19,7 +20,8 @@ function groupLabel(createdAt) {
 }
 
 function NotificationPage() {
-  const { unreadCount } = useNotification();
+  const navigate = useNavigate();
+  const { unreadCount, setUnreadCount } = useNotification();
   const [notifications, setNotifications] = useState([]);
   const [filter, setFilter] = useState('all');
   const [isLoading, setIsLoading] = useState(true);
@@ -88,15 +90,31 @@ function NotificationPage() {
   const handleActivate = (id) => {
     const target = notifications.find((n) => n.notificationId === id);
     if (!target) return;
-    if (!target.isRead) markRead(id);
-    showBanner(`『${target.postTitle}』 게시글로 이동합니다 (디자인 목업이라 실제 이동은 생략)`);
+    if (!target.isRead) {
+      markRead(id);
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+      readNotification(id).catch((error) => console.error('알림 읽음 처리 실패', error));
+    }
+    navigate(`/posts/${target.postId}`);
   };
 
-  // 블라인드는 확인을 눌러도 사라지지 않는다. 읽음 스타일로 바뀔 뿐이다. 삭제하려면 X 버튼을 눌러야 한다.
-  const handleConfirm = (id) => markRead(id);
+  //블라인드 획인 버튼
+  const handleConfirm = (id) => {
+    markRead(id);
+    setUnreadCount((prev) => Math.max(0, prev - 1));
+    readNotification(id).catch((error) => console.error('알림 읽음 처리 실패', error));
+  };
 
   const handleDelete = (id) => {
     setNotifications((prev) => prev.filter((n) => n.notificationId !== id));
+    deleteNotification(id).catch((error) => console.error('알림 삭제 실패', error));
+  };
+
+  // 개별 읽음 처리와 동일하게 응답을 기다리지 않고 화면과 안 읽은 개수를 바로 반영한다.
+  const handleReadAll = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setUnreadCount(0);
+    readAllNotifications().catch((error) => console.error('전체 읽음 처리 실패', error));
   };
 
   const bannerTimerRef = useRef(null);
@@ -132,6 +150,9 @@ function NotificationPage() {
           <h1 className="notif-title">
             알림 <span className="count">{unreadCount}</span>
           </h1>
+          <button type="button" className="btn-read-all" onClick={handleReadAll}>
+            모두 읽음 처리
+          </button>
         </div>
         <div className="filter-chips" role="group" aria-label="알림 필터">
           <button
