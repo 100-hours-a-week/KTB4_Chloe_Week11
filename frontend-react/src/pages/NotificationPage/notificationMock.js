@@ -1,6 +1,5 @@
-// 디자인 전용 목데이터다. 실제 API 연동(getNotifications 등)은 이번 작업 범위가 아니다.
-// 필드 구성은 NotificationListItemDto(백엔드)와 동일하게 맞춰서, 나중에 실제 데이터로
-// 교체할 때 이 파일만 지우면 되도록 했다.
+// 목록 조회는 실제 API(getNotifications)로 교체되어 이 파일에 남은 건 실시간 토스트 데모용
+// 데이터뿐이다. makeNotification의 필드 구성은 NotificationListItemDto(백엔드)와 동일하게 맞춰뒀다.
 import { truncateTitle } from '../../utils/format';
 
 const minutesAgo = (min) => new Date(Date.now() - min * 60000).toISOString();
@@ -20,22 +19,6 @@ function makeNotification({ type, isRead, minutesAgo: min, postTitle, actorNickn
     likeGroupCount: likeGroupCount ?? null,
   };
 }
-
-export const INITIAL_NOTIFICATIONS = [
-  makeNotification({ type: 'LIKE', isRead: false, minutesAgo: 3, postTitle: '오늘 하체 운동 인증합니다 💪', actorNickname: '김민지' }),
-  makeNotification({ type: 'LIKE', isRead: false, minutesAgo: 40, postTitle: '다이어트 3개월차 기록 공유합니다', actorNickname: '박준서', likeGroupCount: 4 }),
-  makeNotification({ type: 'COMMENT', isRead: false, minutesAgo: 95, postTitle: '헬스장에서 만난 인생 조언', actorNickname: '이서연' }),
-  makeNotification({ type: 'BLIND', isRead: false, minutesAgo: 190, postTitle: '무릎 부상 회복 루틴 공유해요' }),
-  makeNotification({ type: 'COMMENT', isRead: true, minutesAgo: 1500, postTitle: '운동 후 단백질 보충 꿀팁', actorNickname: '최도윤' }),
-  makeNotification({ type: 'LIKE', isRead: false, minutesAgo: 1600, postTitle: '3대 500 도전기 (스쿼트 편)', actorNickname: '한지우' }),
-  makeNotification({ type: 'BLIND', isRead: true, minutesAgo: 4000, postTitle: '광고성 게시글 신고합니다' }),
-  makeNotification({ type: 'LIKE', isRead: true, minutesAgo: 7200, postTitle: '아침 러닝 5km 완주 인증', actorNickname: '정하늘' }),
-];
-
-export const OLDER_NOTIFICATIONS_POOL = [
-  makeNotification({ type: 'COMMENT', isRead: true, minutesAgo: 8600, postTitle: '요즘 핫한 헬스장 추천해요', actorNickname: '오유진' }),
-  makeNotification({ type: 'LIKE', isRead: true, minutesAgo: 10000, postTitle: '홈트 3주차 변화 기록', actorNickname: '서지훈' }),
-];
 
 // 실시간 토스트 데모 트리거용 데이터. 실제로는 SSE 페이로드로 들어온다.
 export const TOAST_DEMO_ACTORS = ['윤소민', '강태오', '배지훈'];
