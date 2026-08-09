@@ -55,3 +55,8 @@ Closes #12
 
 - 제목은 커밋과 같은 타입 규칙을 사용한다. (예: `feat: 로그인 기능 추가`)
 - PR 본문은 `.github/PULL_REQUEST_TEMPLATE.md`를 따른다.
+
+## 병합
+ 
+- Squash and merge를 사용한다.
+- 병합 커밋 제목은 PR 제목을 그대로 사용한다.
