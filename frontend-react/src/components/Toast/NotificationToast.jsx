@@ -1,9 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CommentIcon } from '../icons/StatIcons';
 import { BlindBadgeIcon, BellIcon } from '../icons/NotificationIcons';
-// 데모 버튼(NotificationPage)이 만드는 토스트만 message가 없어서 이 흉내용 함수가 필요하다.
-// 실제 SSE 연동 후 데모 패널을 지울 때 이 의존성도 같이 정리한다.
-import { buildToastMessage } from '../../pages/NotificationPage/notificationMock';
 import './NotificationToast.css';
 
 const DURATION_MS = 2600;
@@ -32,9 +29,8 @@ function ToastItem({ toast, onDismiss }) {
 
   const isOverflow = toast.kind === 'overflow';
   const typeClass = isOverflow ? 'type-overflow' : toast.type === 'COMMENT' ? 'type-comment' : 'type-blind';
-  // 실제 SSE 알림은 서버가 완성해서 보내주는 message를 그대로 쓴다. 데모 버튼으로 만든 토스트는
-  // message가 없어서 그때만 데모용으로 흉내낸 문구(buildToastMessage)를 대신 쓴다.
-  const text = isOverflow ? '새로운 알림이 존재합니다' : toast.message ?? buildToastMessage(toast.type, toast.postTitle);
+  // 서버가 완성해서 보내주는 message를 그대로 쓴다.
+  const text = isOverflow ? '새로운 알림이 존재합니다' : toast.message;
 
   return (
     <div

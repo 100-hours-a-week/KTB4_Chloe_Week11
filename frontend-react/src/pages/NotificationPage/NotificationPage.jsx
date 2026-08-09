@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import NotificationCard from './NotificationCard';
-import { makeDemoNotification } from './notificationMock';
 import { getNotifications, readNotification, deleteNotification, readAllNotifications } from '../../api/notificationRequest';
 import { useNotification } from '../../context/NotificationContext/useNotification';
-import { useNotificationToast } from '../../context/NotificationToastContext/useNotificationToast';
 import './NotificationPage.css';
 
 // 목록 조회는 getNotifications로 실제 API 연동
@@ -27,7 +25,6 @@ function NotificationPage() {
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState(false);
   const sentinelRef = useRef(null);
-  const { push: pushToast } = useNotificationToast();
 
   // 게시글 목록(useInfinitePosts)과 동일한 패턴: cursor/filter는 ref로 들고 있고,
   // fetchPage 하나로 첫 페이지 조회(reset)와 다음 페이지 이어붙이기(append)를 모두 처리한다.
@@ -162,24 +159,6 @@ function NotificationPage() {
           </button>
         </div>
       </header>
-
-      {/* 디자인 데모 전용 컨트롤. 실제 SSE 연동 시 이 블록은 제거한다 */}
-      <div className="notif-demo-panel">
-        <span className="notif-demo-label">테스트용 알림 발생 버튼</span>
-        <span className="notif-demo-hint">좋아요는 토스트 대상이 아니라 버튼이 없다</span>
-        <button type="button" onClick={() => pushToast(makeDemoNotification('COMMENT'))}>댓글 알림 하나 도착</button>
-        <button type="button" onClick={() => pushToast(makeDemoNotification('BLIND'))}>블라인드 알림 하나 도착</button>
-        <button
-          type="button"
-          onClick={() => {
-            ['COMMENT', 'BLIND', 'COMMENT', 'BLIND'].forEach((t, i) => {
-              setTimeout(() => pushToast(makeDemoNotification(t)), i * 150);
-            });
-          }}
-        >
-          연속 4개 도착 (초과 동작 확인)
-        </button>
-      </div>
 
       {error && (
         <div className="notif-empty">
