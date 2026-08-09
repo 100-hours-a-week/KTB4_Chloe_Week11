@@ -12,7 +12,8 @@ const SSE_EVENT_NAMES = new Set(['init', 'like', 'comment', 'blind']);
 
 // onerror에서 던지면 재시도를 완전히 멈춘다 (인증 실패처럼 재시도해봐야 소용없는 경우).
 class FatalError extends Error {}
-// onerror에서 던지면 라이브러리 기본 백오프로 재시도를 계속한다 (일시적 네트워크/서버 오류).
+// onerror에서 던지면 재시도는 계속하되, 간격은 onerror가 반환하는 지수 백오프 값을 쓴다
+// (일시적 네트워크/서버 오류. 예: 배포 중 backend가 잠깐 내려가 있는 경우).
 class RetriableError extends Error {}
 
 export function NotificationProvider({ children }) {
@@ -27,6 +28,14 @@ export function NotificationProvider({ children }) {
 
     const controller = new AbortController();
 
+    // fetch-event-source(2.0.1)는 onerror가 값을 안 돌려주면 재시도 간격을 고정 1초로 쓰고,
+    // 서버가 SSE로 retry 필드를 내려줘야 그 값이 바뀐다. 근데 배포로 backend가 통째로 내려가
+    // 있는 동안은 애초에 스트림 자체를 못 받아서 서버발 retry 필드로는 이 상황을 못 막는다.
+    // 그래서 클라이언트에서 직접 지수 백오프를 준다: 1초 -> 2초 -> 4초 ... 최대 30초.
+    // 연결이 한 번이라도 성공(onopen)하면 다시 0부터 시작한다.
+    let retryCount = 0;
+    const MAX_RETRY_INTERVAL_MS = 30000;
+
     fetchEventSource(`${BASE_URL}/notifications/subscribe`, {
       signal: controller.signal,
       openWhenHidden: true, // 탭이 백그라운드로 가도 연결을 유지한다
@@ -38,6 +47,7 @@ export function NotificationProvider({ children }) {
 
       async onopen(response) {
         if (response.ok) {
+          retryCount = 0;
           return;
         }
         if (response.status === 401 || response.status === 403) {
@@ -75,8 +85,10 @@ export function NotificationProvider({ children }) {
         if (err instanceof FatalError) {
           throw err; // 다시 던져서 재시도를 중단시킨다
         }
-        console.warn('SSE 연결 오류, 재시도합니다', err);
-        // 리턴 없이 넘어가면 라이브러리 기본 재시도 간격을 그대로 쓴다
+        const delay = Math.min(1000 * 2 ** retryCount, MAX_RETRY_INTERVAL_MS);
+        retryCount += 1;
+        console.warn(`SSE 연결 오류, ${delay}ms 후 재시도합니다`, err);
+        return delay; // 반환한 값이 다음 재시도 간격이 된다 (없으면 라이브러리 기본 고정 1초)
       },
     }).catch((err) => {
       if (!(err instanceof FatalError)) {
