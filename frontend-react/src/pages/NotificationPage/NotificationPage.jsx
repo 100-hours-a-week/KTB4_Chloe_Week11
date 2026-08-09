@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import NotificationCard from './NotificationCard';
 import NotificationToastStack from './NotificationToast';
 import { useToastQueue } from './useToastQueue';
 import { makeDemoNotification } from './notificationMock';
-import { getNotifications } from '../../api/notificationRequest';
+import { getNotifications, readNotification } from '../../api/notificationRequest';
 import { useNotification } from '../../context/NotificationContext/useNotification';
 import './NotificationPage.css';
 
@@ -19,6 +20,7 @@ function groupLabel(createdAt) {
 }
 
 function NotificationPage() {
+  const navigate = useNavigate();
   const { unreadCount } = useNotification();
   const [notifications, setNotifications] = useState([]);
   const [filter, setFilter] = useState('all');
@@ -88,12 +90,18 @@ function NotificationPage() {
   const handleActivate = (id) => {
     const target = notifications.find((n) => n.notificationId === id);
     if (!target) return;
-    if (!target.isRead) markRead(id);
-    showBanner(`『${target.postTitle}』 게시글로 이동합니다 (디자인 목업이라 실제 이동은 생략)`);
+    if (!target.isRead) {
+      markRead(id);
+      readNotification(id).catch((error) => console.error('알림 읽음 처리 실패', error));
+    }
+    navigate(`/posts/${target.postId}`);
   };
 
-  // 블라인드는 확인을 눌러도 사라지지 않는다. 읽음 스타일로 바뀔 뿐이다. 삭제하려면 X 버튼을 눌러야 한다.
-  const handleConfirm = (id) => markRead(id);
+  //블라인드 획인 버튼
+  const handleConfirm = (id) => {
+    markRead(id);
+    readNotification(id).catch((error) => console.error('알림 읽음 처리 실패', error));
+  };
 
   const handleDelete = (id) => {
     setNotifications((prev) => prev.filter((n) => n.notificationId !== id));
