@@ -2,6 +2,7 @@ import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { useEffect, useState } from 'react';
 import { NotificationContext } from './NotificationContext.js';
 import { useAuth } from '../AuthContext/useAuth';
+import { useNotificationToast } from '../NotificationToastContext/useNotificationToast';
 
 const BASE_URL = import.meta.env.VITE_API_URL;
 
@@ -16,6 +17,7 @@ class RetriableError extends Error {}
 
 export function NotificationProvider({ children }) {
   const { isAuthenticated, accessToken } = useAuth();
+  const { push: pushToast } = useNotificationToast();
   const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
@@ -53,6 +55,11 @@ export function NotificationProvider({ children }) {
         try {
           const payload = JSON.parse(event.data);
           setUnreadCount(payload.unreadCount);
+          // 좋아요는 토스트 대상이 아니고, init도 실제 알림이 아니라 최초 접속 시 개수만 알려주는
+          // 것이라 토스트로 안 띄운다. 댓글·블라인드만 message를 담아 보내므로 그 값을 그대로 쓴다.
+          if (event.event === 'comment' || event.event === 'blind') {
+            pushToast({ type: event.event.toUpperCase(), postId: payload.postId, message: payload.message });
+          }
         } catch (e) {
           console.error('알림 페이로드 파싱 실패', e);
         }
@@ -78,7 +85,7 @@ export function NotificationProvider({ children }) {
     });
 
     return () => controller.abort();
-  }, [isAuthenticated, accessToken]);
+  }, [isAuthenticated, accessToken, pushToast]);
 
   // 로그아웃 상태에서는 내부에 남아있는 값과 무관하게 항상 0으로 노출한다.
   // 다음 로그인 시에는 SSE의 init 이벤트가 다시 실제 값으로 갱신해준다.
