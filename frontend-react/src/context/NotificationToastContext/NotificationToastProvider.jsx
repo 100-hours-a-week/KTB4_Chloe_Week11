@@ -24,8 +24,6 @@ export function NotificationToastProvider({ children }) {
           kind: 'item',
           type: notification.type,
           postId: notification.postId,
-          //데모 때문에 남겨두는
-          postTitle: notification.postTitle,
           message: notification.message,
         }];
       }
