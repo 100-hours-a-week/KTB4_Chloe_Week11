@@ -22,6 +22,9 @@
 - 프론트엔드 개발을 실전 방식으로 배우는 것이 목표, 기획부터 백엔드 프론트엔드까지 전체 직접 구현
 - GitHub Flow, Conventional Commits 등 실무 개발 컨벤션 적용
 
+## 서비스 링크
+http://13.124.172.93/login
+
 ## 개발 기간 및 인원
 
 - 개발 기간 : 2026.05.26 ~ 진행중
@@ -155,8 +158,7 @@ flowchart LR
 ## 데모
 
 **시연 영상**
-
-(영상 링크 추가 예정)
+https://docs.google.com/videos/d/1nMhS31bmLzpv9W2czBpQE3aysZq5FpjK7lttAf4FpjY/play?usp=sharing
 
 **로그인 / 회원가입**
 
