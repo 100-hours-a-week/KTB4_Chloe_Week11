@@ -70,5 +70,5 @@ jobs:
             cd ~/KTB4_Chloe_Week11
             git pull
             docker-compose down
-            docker system prune -af
+            docker image prune -f
             docker-compose up -d --build
