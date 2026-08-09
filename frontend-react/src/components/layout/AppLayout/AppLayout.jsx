@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import Sidebar from '../Sidebar/Sidebar';
 import Header from '../Header/Header';
 import NotificationToastStack from '../../Toast/NotificationToast';
@@ -7,6 +7,7 @@ import { useNotificationToast } from '../../../context/NotificationToastContext/
 import './AppLayout.css';
 
 function AppLayout() {
+  const navigate = useNavigate();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const { toasts, dismiss } = useNotificationToast();
 
@@ -36,8 +37,8 @@ function AppLayout() {
       <NotificationToastStack
         toasts={toasts}
         onDismiss={dismiss}
-        onCommentClick={() => {}}
-        onGoToNotifications={() => {}}
+        onCommentClick={(toast) => navigate(`/posts/${toast.postId}`)}
+        onGoToNotifications={() => navigate('/notifications')}
       />
     </div>
   );
