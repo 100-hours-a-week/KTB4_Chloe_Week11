@@ -4,7 +4,7 @@ import NotificationCard from './NotificationCard';
 import NotificationToastStack from './NotificationToast';
 import { useToastQueue } from './useToastQueue';
 import { makeDemoNotification } from './notificationMock';
-import { getNotifications, readNotification } from '../../api/notificationRequest';
+import { getNotifications, readNotification, deleteNotification } from '../../api/notificationRequest';
 import { useNotification } from '../../context/NotificationContext/useNotification';
 import './NotificationPage.css';
 
@@ -105,6 +105,7 @@ function NotificationPage() {
 
   const handleDelete = (id) => {
     setNotifications((prev) => prev.filter((n) => n.notificationId !== id));
+    deleteNotification(id).catch((error) => console.error('알림 삭제 실패', error));
   };
 
   const bannerTimerRef = useRef(null);
