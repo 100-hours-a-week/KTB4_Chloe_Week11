@@ -5,15 +5,18 @@ import App from './App.jsx'
 import { AuthProvider } from './context/AuthContext/AuthProvider.jsx'
 import { ToastProvider } from './context/ToastContext/ToastProvider.jsx'
 import { NotificationProvider } from './context/NotificationContext/NotificationProvider.jsx'
+import { NotificationToastProvider } from './context/NotificationToastContext/NotificationToastProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AuthProvider>
-      <NotificationProvider>
-        <ToastProvider>
-          <App />
-        </ToastProvider>
-      </NotificationProvider>
+      <NotificationToastProvider>
+        <NotificationProvider>
+          <ToastProvider>
+            <App />
+          </ToastProvider>
+        </NotificationProvider>
+      </NotificationToastProvider>
     </AuthProvider>
   </StrictMode>,
 )

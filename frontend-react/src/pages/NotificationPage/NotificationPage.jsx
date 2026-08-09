@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import NotificationCard from './NotificationCard';
-import NotificationToastStack from './NotificationToast';
-import { useToastQueue } from './useToastQueue';
 import { makeDemoNotification } from './notificationMock';
 import { getNotifications, readNotification, deleteNotification, readAllNotifications } from '../../api/notificationRequest';
 import { useNotification } from '../../context/NotificationContext/useNotification';
+import { useNotificationToast } from '../../context/NotificationToastContext/useNotificationToast';
 import './NotificationPage.css';
 
 // 목록 조회는 getNotifications로 실제 API 연동
@@ -26,9 +25,8 @@ function NotificationPage() {
   const [filter, setFilter] = useState('all');
   const [isLoading, setIsLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
-  const [banner, setBanner] = useState(null);
   const sentinelRef = useRef(null);
-  const { toasts, push: pushToast, dismiss: dismissToast } = useToastQueue();
+  const { push: pushToast } = useNotificationToast();
 
   // 게시글 목록(useInfinitePosts)과 동일한 패턴: cursor/filter는 ref로 들고 있고,
   // fetchPage 하나로 첫 페이지 조회(reset)와 다음 페이지 이어붙이기(append)를 모두 처리한다.
@@ -115,17 +113,6 @@ function NotificationPage() {
     setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
     setUnreadCount(0);
     readAllNotifications().catch((error) => console.error('전체 읽음 처리 실패', error));
-  };
-
-  const bannerTimerRef = useRef(null);
-  const showBanner = (text) => {
-    setBanner(text);
-    clearTimeout(bannerTimerRef.current);
-    bannerTimerRef.current = setTimeout(() => setBanner(null), 1800);
-  };
-
-  const handleGoToNotifications = () => {
-    document.querySelector('.notif-shell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   // 커서 기반 무한 스크롤. 게시글 목록과 동일하게 observer는 한 번만 만들고, fetchPage가
@@ -217,15 +204,6 @@ function NotificationPage() {
       <div className="scroll-sentinel" ref={sentinelRef} />
       {isLoading && notifications.length > 0 && <p className="load-status">이전 알림 불러오는 중…</p>}
       {!hasMore && notifications.length > 0 && <p className="load-status">모든 알림을 확인했습니다.</p>}
-
-      {banner && <div className="notif-nav-banner">{banner}</div>}
-
-      <NotificationToastStack
-        toasts={toasts}
-        onDismiss={dismissToast}
-        onCommentClick={(toast) => showBanner(`『${toast.postTitle}』 게시글로 이동합니다 (디자인 목업이라 실제 이동은 생략)`)}
-        onGoToNotifications={handleGoToNotifications}
-      />
     </div>
   );
 }
